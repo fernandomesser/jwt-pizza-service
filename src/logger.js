@@ -33,7 +33,7 @@ class Logger {
 
         logger.log(logger.statusToLogLevel(statusCode), 'http', {
           method: req.method,
-          path: req.path,
+          path: req.originalUrl || req.path,
           statusCode,
           hasAuthorizationHeader: Boolean(req.headers.authorization),
           durationMs: Date.now() - startedAt,
@@ -156,7 +156,7 @@ class Logger {
       message: error?.message,
       stack: error?.stack,
       method: req?.method,
-      path: req?.path,
+      path: req?.originalUrl || req?.path,
     });
   }
 
@@ -182,7 +182,6 @@ class Logger {
   }
 
   sanitize(value, key = '') {
-    // Keep whether the header exists, but never log its credential value.
     if (key.toLowerCase() === 'hasauthorizationheader') {
       return Boolean(value);
     }

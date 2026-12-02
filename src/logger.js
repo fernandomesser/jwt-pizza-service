@@ -1,6 +1,9 @@
 const { AsyncLocalStorage } = require('node:async_hooks');
 const config = require('./config.js');
 
+const JWT_PATTERN =
+  /\beyJ[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g;
+
 class Logger {
   requestContext = new AsyncLocalStorage();
 
@@ -179,8 +182,21 @@ class Logger {
   }
 
   sanitize(value, key = '') {
-    if (/password|passphrase|secret|token|authorization|api.?key|email/i.test(key)) {
+    // Keep whether the header exists, but never log its credential value.
+    if (key.toLowerCase() === 'hasauthorizationheader') {
+      return Boolean(value);
+    }
+
+    if (
+      /password|passphrase|secret|token|jwt|authorization|api.?key|email/i.test(
+        key
+      )
+    ) {
       return '[REDACTED]';
+    }
+
+    if (typeof value === 'string') {
+      return value.replace(JWT_PATTERN, '[REDACTED_JWT]');
     }
 
     if (Array.isArray(value)) {
